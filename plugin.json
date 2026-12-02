@@ -1,0 +1,37 @@
+{
+  "slug": "SMBA",
+  "name": "SMBA",
+  "version": "2.6.3",
+  "license": "proprietary",
+  "brand": "SMBA",
+  "author": "Abram Morphew",
+  "authorEmail": "soundmadebyanimals@gmail.com",
+  "authorUrl": "http://soundmadebyanimals.com",
+  "pluginUrl": "http://soundmadebyanimals.com/vcv",
+  "manualUrl": "",
+  "sourceUrl": "",
+  "donateUrl": "http://soundmadebyanimals.com/donate",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "Osc1",
+      "name": "Osc1",
+      "description": "Test Osc",
+      "tags": [
+        "osc",
+        "vco"
+      ]
+    },
+    {
+      "slug": "Tremoloon",
+      "name": "Tremoloon",
+      "description": "Oscillating convolver of natural Loon sounds",
+      "tags": [
+        "lfo",
+        "nature",
+        "wavetable",
+        "modulator"
+      ]
+    }
+  ]
+}
