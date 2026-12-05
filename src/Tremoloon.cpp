@@ -3,9 +3,10 @@
 #include "dr_wav.h"
 
 struct Tremoloon : Module {
-	std::vector<float> ir;     // mono IR samples
+  std::vector<float> ir;     // mono IR samples
   int irLen = 0;
   int irPos = 0;             // write head for circular FIR (input history)
+  float phase = 0.f;
 
   std::vector<float> xhist;  // circular input history, same length as IR
   bool irLoaded = false;
@@ -34,7 +35,8 @@ struct Tremoloon : Module {
 
 	Tremoloon() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
-		configParam(RATE_PARAM, 0.f, 1.f, 0.f, "");
+		//configParam(RATE_PARAM, 0.f, 1.f, 0.f, "");
+		configParam(RATE_PARAM, -8.f, 10.f, 1.f, "Rate", " Hz", 2, 1);
 		configParam(DEPTH_PARAM, 0.f, 1.f, 0.f, "");
 		configInput(RATE_INPUT, "");
 		configInput(DEPTH_INPUT, "");
@@ -97,25 +99,31 @@ struct Tremoloon : Module {
     INFO("Loaded IR: %s, frames=%d", path.c_str(), irLen);
   }
 
-
-	void process(const ProcessArgs& args) override {
+  void process(const ProcessArgs& args) override {
     // define our variables
-    float rate = inputs[RATE_INPUT].getVoltage();
-		int channels = std::max({1, inputs[SIGNAL_INPUT].getChannels(), inputs[DEPTH_INPUT].getChannels()});
+	int channels = std::max({1, inputs[SIGNAL_INPUT].getChannels(), inputs[DEPTH_INPUT].getChannels()});
+    float rate = params[RATE_PARAM].getValue();
+    float depthParam = params[DEPTH_PARAM].getValue();
+    rate += inputs[RATE_INPUT].getVoltage();
 
-		for (int c = 0; c < channels; c++) {
-			// Get input
-			float in = inputs[SIGNAL_INPUT].getPolyVoltage(c);
+	float freq = 2 * std::exp2(rate);
+	phase += freq * args.sampleTime;
+	phase -= std::floor(phase);
+	float modulation = std::sin(2.f * float(M_PI) * phase);
 
-			float y = in * rate; // fallback passthrough
+	for (int c = 0; c < channels; c++) {
+		// 1) Get inputs
+		float signalIn = inputs[SIGNAL_INPUT].getPolyVoltage(c);
+		// 2) 
+		float signalOut = signalIn * modulation * depthParam; 
 
-			// Set output
-			outputs[EFFECT_OUTPUT].setVoltage(y, c);
-    }
-
-		rate += inputs[RATE_INPUT].getVoltage();
-		lights[BLINK_LIGHT].setBrightness(rate);
+		// Set output
+		outputs[EFFECT_OUTPUT].setVoltage(signalOut, c);
 	}
+
+	rate += inputs[RATE_INPUT].getVoltage();
+	lights[BLINK_LIGHT].setBrightness(rate);
+  }
 };
 
 

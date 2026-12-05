@@ -9,7 +9,7 @@ void init(Plugin* p) {
 
 	// Add modules here
 	//p->addModel(model_8_bitVCO);
-	p->addModel(modelOsc1);
+	//p->addModel(modelOsc1);
 	p->addModel(modelTremoloon);
 
 	// Any other plugin initialization may go here.
